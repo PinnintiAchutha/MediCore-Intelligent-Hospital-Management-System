@@ -1,0 +1,277 @@
+{
+  "trained_at": "2026-12-09T07:00:41.231424+00:00",
+  "seed": 42,
+  "models": {
+    "admission_forecaster": {
+      "model_key": "admission_forecaster",
+      "model_name": "Hospital Admission & Bed Occupancy Forecaster",
+      "task_type": "regression",
+      "algorithm": "GradientBoostingRegressor",
+      "artifact_path": "C:\\Users\\DELL\\OneDrive\\Desktop\\medical\\ai_service\\app\\models\\admission_forecaster.joblib",
+      "dataset_rows": 730,
+      "features": [
+        "day_of_week",
+        "month",
+        "season_index",
+        "flu_index",
+        "holiday_flag",
+        "er_arrivals",
+        "avg_los"
+      ],
+      "metrics": {
+        "mae": 1.519,
+        "rmse": 1.879,
+        "r2": 0.9371,
+        "admissions": {
+          "mae": 1.519,
+          "rmse": 1.879,
+          "r2": 0.9371
+        },
+        "bed_occupancy_pct": {
+          "mae": 1.517,
+          "rmse": 2.278,
+          "r2": 0.9244
+        }
+      },
+      "feature_importances": [
+        {
+          "feature": "day_of_week",
+          "importance": 0.3764
+        },
+        {
+          "feature": "season_index",
+          "importance": 0.3082
+        },
+        {
+          "feature": "flu_index",
+          "importance": 0.239
+        },
+        {
+          "feature": "er_arrivals",
+          "importance": 0.0661
+        },
+        {
+          "feature": "avg_los",
+          "importance": 0.0053
+        },
+        {
+          "feature": "holiday_flag",
+          "importance": 0.0033
+        },
+        {
+          "feature": "month",
+          "importance": 0.0017
+        }
+      ],
+      "limitations": [
+        "Trained on synthetic 730-day hospital operational telemetry rather than site-specific historical EHR feeds.",
+        "Does not account for sudden external mass-casualty events, ward closures, or unmodeled epidemic outbreaks.",
+        "Forecast uncertainty increases beyond a 14-day horizon."
+      ],
+      "trained_at": "2026-12-09T07:00:41.231424+00:00"
+    },
+    "noshow_classifier": {
+      "model_key": "noshow_classifier",
+      "model_name": "Appointment No-Show Risk Classifier",
+      "task_type": "binary_classification",
+      "algorithm": "RandomForestClassifier",
+      "artifact_path": "C:\\Users\\DELL\\OneDrive\\Desktop\\medical\\ai_service\\app\\models\\noshow_classifier.joblib",
+      "dataset_rows": 3000,
+      "features": [
+        "lead_time_days",
+        "age",
+        "previous_noshows",
+        "previous_visits",
+        "distance_km",
+        "sms_reminder_sent",
+        "is_monday",
+        "morning_slot",
+        "rain_indicator",
+        "insurance_active"
+      ],
+      "metrics": {
+        "accuracy": 0.78,
+        "precision": 0.473,
+        "recall": 0.5645,
+        "f1": 0.5147,
+        "roc_auc": 0.7949
+      },
+      "feature_importances": [
+        {
+          "feature": "lead_time_days",
+          "importance": 0.3148
+        },
+        {
+          "feature": "distance_km",
+          "importance": 0.1815
+        },
+        {
+          "feature": "previous_noshows",
+          "importance": 0.1513
+        },
+        {
+          "feature": "age",
+          "importance": 0.1315
+        },
+        {
+          "feature": "previous_visits",
+          "importance": 0.0746
+        },
+        {
+          "feature": "sms_reminder_sent",
+          "importance": 0.0505
+        },
+        {
+          "feature": "insurance_active",
+          "importance": 0.0306
+        },
+        {
+          "feature": "is_monday",
+          "importance": 0.0252
+        },
+        {
+          "feature": "morning_slot",
+          "importance": 0.0242
+        },
+        {
+          "feature": "rain_indicator",
+          "importance": 0.0157
+        }
+      ],
+      "limitations": [
+        "Trained on synthetic outpatient scheduling records; calibration should be validated against local clinic populations.",
+        "Does not incorporate clinical diagnosis severity, socioeconomic barriers, or real-time transit disruptions.",
+        "Designed strictly to prioritize outreach reminders, never to deny or penalize patient care."
+      ],
+      "trained_at": "2026-12-09T07:00:41.231424+00:00"
+    },
+    "medicine_forecaster": {
+      "model_key": "medicine_forecaster",
+      "model_name": "Pharmacy Medicine Demand Forecaster",
+      "task_type": "regression",
+      "algorithm": "RandomForestRegressor",
+      "artifact_path": "C:\\Users\\DELL\\OneDrive\\Desktop\\medical\\ai_service\\app\\models\\medicine_forecaster.joblib",
+      "dataset_rows": 1800,
+      "features": [
+        "medicine_category",
+        "daily_opd_volume",
+        "active_ipd_count",
+        "seasonal_respiratory_index",
+        "prev_7d_avg_dispensed",
+        "prev_30d_avg_dispensed",
+        "day_of_week"
+      ],
+      "metrics": {
+        "mae": 3.04,
+        "rmse": 3.706,
+        "r2": 0.9618
+      },
+      "feature_importances": [
+        {
+          "feature": "prev_7d_avg_dispensed",
+          "importance": 0.8629
+        },
+        {
+          "feature": "day_of_week",
+          "importance": 0.1111
+        },
+        {
+          "feature": "prev_30d_avg_dispensed",
+          "importance": 0.0101
+        },
+        {
+          "feature": "daily_opd_volume",
+          "importance": 0.005
+        },
+        {
+          "feature": "active_ipd_count",
+          "importance": 0.0047
+        },
+        {
+          "feature": "seasonal_respiratory_index",
+          "importance": 0.0039
+        },
+        {
+          "feature": "medicine_category",
+          "importance": 0.0022
+        }
+      ],
+      "limitations": [
+        "Trained on synthetic category-level pharmacy dispensing patterns rather than SKU-specific supplier lead times.",
+        "Assumes stable formulary protocols and does not model sudden drug recalls or formulary substitutions.",
+        "Reorder quantities are planning estimates requiring pharmacist and procurement verification."
+      ],
+      "trained_at": "2026-12-09T07:00:41.231424+00:00"
+    },
+    "doc_classifier": {
+      "model_key": "doc_classifier",
+      "model_name": "Medical Document OCR Classifier",
+      "task_type": "multiclass_text_classification",
+      "algorithm": "TfidfVectorizer + LogisticRegression",
+      "artifact_path": "C:\\Users\\DELL\\OneDrive\\Desktop\\medical\\ai_service\\app\\models\\doc_classifier.joblib",
+      "dataset_rows": 350,
+      "features": [
+        "tfidf_unigrams_bigrams"
+      ],
+      "metrics": {
+        "accuracy": 1.0,
+        "f1_macro": 1.0,
+        "classes": [
+          "DISCHARGE_SUMMARY",
+          "INSURANCE_CLAIM",
+          "LAB_REPORT",
+          "PRESCRIPTION",
+          "RADIOLOGY_REPORT"
+        ]
+      },
+      "feature_importances": [
+        {
+          "feature": "rx",
+          "importance": 0.1169
+        },
+        {
+          "feature": "discharge",
+          "importance": 0.113
+        },
+        {
+          "feature": "imaging",
+          "importance": 0.1094
+        },
+        {
+          "feature": "claim",
+          "importance": 0.1049
+        },
+        {
+          "feature": "dl",
+          "importance": 0.1029
+        },
+        {
+          "feature": "pharmacy",
+          "importance": 0.0943
+        },
+        {
+          "feature": "sig",
+          "importance": 0.0943
+        },
+        {
+          "feature": "days",
+          "importance": 0.0915
+        },
+        {
+          "feature": "diagnostic",
+          "importance": 0.0883
+        },
+        {
+          "feature": "insurance",
+          "importance": 0.0847
+        }
+      ],
+      "limitations": [
+        "Trained on 350 synthetic structured document templates across 5 clinical/administrative categories.",
+        "Classification quality depends on legible OCR text; severely degraded scans without Tesseract may yield low confidence.",
+        "Regex entity extraction covers standard English clinical headings and may miss non-standard layouts."
+      ],
+      "trained_at": "2026-12-09T07:00:41.231424+00:00"
+    }
+  }
+}
