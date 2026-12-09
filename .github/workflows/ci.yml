@@ -1,0 +1,59 @@
+name: MediCore Enterprise CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install backend dependencies
+        run: pip install -r backend/requirements.txt
+      - name: Lint with Ruff
+        run: ruff check backend/
+      - name: Run Django system check & migrations
+        working-directory: backend
+        run: |
+          python manage.py check --settings=config.settings.test
+          python manage.py makemigrations --check --dry-run --settings=config.settings.test
+      - name: Run Pytest suite with coverage
+        working-directory: backend
+        run: pytest --cov=apps --cov=common --cov-report=term-missing
+
+  ai-service-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install AI service dependencies
+        run: pip install -r ai_service/requirements.txt
+      - name: Lint AI service with Ruff
+        run: ruff check ai_service/
+      - name: Run AI Pytest suite
+        run: pytest ai_service/tests/
+
+  frontend-build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: TypeScript & Vite build
+        working-directory: frontend
+        run: npm run build
+      - name: Run frontend unit tests
+        working-directory: frontend
+        run: npm test -- --run
