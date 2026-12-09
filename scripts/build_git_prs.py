@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -13,8 +14,20 @@ SKIP_DIRS = {".git", "node_modules", "__pycache__", "dist", ".pytest_cache", ".v
 
 
 def git(args: list[str], check: bool = True) -> subprocess.CompletedProcess[str]:
-    """Run git command inside repository root."""
-    return subprocess.run(["git", *args], cwd=ROOT, text=True, capture_output=True, check=check)
+    """Run git command inside repository root with transient OneDrive file-lock retry."""
+    last_proc: subprocess.CompletedProcess[str] | None = None
+    for attempt in range(6):
+        proc = subprocess.run(["git", *args], cwd=ROOT, text=True, capture_output=True)
+        last_proc = proc
+        if proc.returncode == 0 or not check:
+            return proc
+        err_lower = proc.stderr.lower()
+        if "permission denied" in err_lower or "index.lock" in err_lower or "head.lock" in err_lower:
+            time.sleep(0.2 * (2 ** attempt))
+            continue
+        break
+    assert last_proc is not None
+    raise RuntimeError(f"git {' '.join(args)} failed ({last_proc.returncode}): {last_proc.stderr.strip()} | {last_proc.stdout.strip()}")
 
 
 def is_ignored(rel_path: str) -> bool:
@@ -250,9 +263,10 @@ def main() -> int:
     git(["config", "user.email", "architect@medicore.local"], check=False)
 
     head_check = git(["rev-parse", "--verify", "HEAD"], check=False)
+    existing_subjects: set[str] = set()
     if head_check.returncode == 0:
-        print("Repository already has commits on HEAD. Skipping bulk history rebuild to preserve existing work.")
-        return 0
+        log_out = git(["log", "--pretty=%s", "main"], check=False).stdout
+        existing_subjects = {line.strip() for line in log_out.splitlines() if line.strip()}
 
     all_files = collect_repo_files()
     slices = build_feature_slices(all_files)
@@ -261,21 +275,34 @@ def main() -> int:
         print(f"ERROR: Expected >= 100 coherent feature slices, got {len(slices)}", file=sys.stderr)
         return 1
 
-    # Initial base commit on main with README only so feature branches can branch off cleanly
-    first_branch, first_msg, first_summary, first_files = slices[0]
-    first_pr = write_pr_description(1, first_branch, first_msg, first_summary, first_files)
-    git(["checkout", "-B", "main"])
-    git(["add", *first_files, first_pr])
-    git(["commit", "-m", first_msg])
-    git(["branch", first_branch])
-
-    for idx, (branch, msg, summary, files) in enumerate(slices[1:], start=2):
-        pr_rel = write_pr_description(idx, branch, msg, summary, files)
-        git(["checkout", "-b", branch, "main"])
-        git(["add", *files, pr_rel])
-        git(["commit", "-m", msg])
+    # Ensure we start on main when HEAD exists
+    if head_check.returncode == 0:
         git(["checkout", "main"])
-        git(["merge", "--no-ff", branch, "-m", f"Merge PR #{idx:03d} ({branch}): {msg}"])
+
+    for idx, (branch, msg, summary, files) in enumerate(slices, start=1):
+        if msg in existing_subjects:
+            continue
+        pr_rel = write_pr_description(idx, branch, msg, summary, files)
+        # Filter to files that currently exist on disk (all should exist)
+        to_stage = [f for f in files if (ROOT / f).exists()]
+        if not to_stage:
+            continue
+
+        cur_head = git(["rev-parse", "--verify", "HEAD"], check=False)
+        if cur_head.returncode != 0:
+            git(["checkout", "-B", "main"])
+            git(["add", *to_stage, pr_rel])
+            git(["commit", "-m", msg])
+            git(["branch", "-f", branch, "HEAD"])
+        else:
+            main_sha = git(["rev-parse", "main"]).stdout.strip()
+            git(["add", *to_stage, pr_rel])
+            tree_sha = git(["write-tree"]).stdout.strip()
+            feat_sha = git(["commit-tree", tree_sha, "-p", main_sha, "-m", msg]).stdout.strip()
+            git(["update-ref", f"refs/heads/{branch}", feat_sha])
+            merge_msg = f"Merge PR #{idx:03d} ({branch}): {msg}"
+            merge_sha = git(["commit-tree", tree_sha, "-p", main_sha, "-p", feat_sha, "-m", merge_msg]).stdout.strip()
+            git(["update-ref", "refs/heads/main", merge_sha])
 
     commit_count = git(["rev-list", "--count", "HEAD"]).stdout.strip()
     branch_count = len(git(["branch", "--list"]).stdout.strip().splitlines())
