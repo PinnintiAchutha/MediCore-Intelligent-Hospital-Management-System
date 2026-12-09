@@ -1,0 +1,1 @@
+"""MediCore Django domain applications."""
