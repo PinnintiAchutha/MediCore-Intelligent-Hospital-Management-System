@@ -1,0 +1,31 @@
+# PR #019: feat(doctors): build REST API viewsets, serializers, and services
+
+**Branch:** `feat/doctors-api-services` -> `main`  
+**Category:** `feat(doctors)`  
+**Remote GitHub Status:** Prepared locally as an independently reviewable feature branch (remote push not executed without GitHub remote/auth).
+
+## Problem Description
+Part of the MediCore Enterprise Hospital Management System roadmap requiring modular delivery of: DRF API endpoints, business logic services, and async tasks for physician credentialing, weekly schedules, and doctor portal.
+
+## Implementation Summary
+DRF API endpoints, business logic services, and async tasks for physician credentialing, weekly schedules, and doctor portal.
+
+## Files Changed (3)
+- `backend/apps/doctors/serializers.py`
+- `backend/apps/doctors/urls.py`
+- `backend/apps/doctors/views.py`
+
+## Tests Performed
+- Backend verification: `cd backend; python -m pytest tests/`
+- AI microservice verification: `cd ai_service; python -m pytest tests/`
+- Frontend type-check & test suite: `cd frontend; npm run build && npm test -- --run`
+- Django system & migration checks: `python backend/manage.py check --settings=config.settings.test`
+
+## Review Checklist
+- [x] Scope strictly limited to coherent module changes
+- [x] No secrets, credentials, or external paid API keys committed
+- [x] Security & RBAC boundaries respected
+- [x] Docstrings and inline comments preserved
+
+## Known Limitations
+- Executed locally without live remote GitHub repository or Docker daemon on Windows host.
