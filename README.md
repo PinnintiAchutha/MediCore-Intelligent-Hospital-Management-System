@@ -1,5 +1,6 @@
 # MediCore – Intelligent Enterprise Hospital Management System
 
+
 **MediCore** is a full-stack, multi-hospital, production-oriented healthcare management platform combining:
 - **Django 6 + Django REST Framework + Celery** core clinical & operational backend (22 domain apps, 59 database models/tables, 180+ REST API endpoints).
 - **FastAPI + Scikit-learn + Pandas + OpenCV + Tesseract OCR + Joblib** standalone local AI/ML & document intelligence microservice (zero external API keys).
@@ -21,14 +22,12 @@ python manage.py seed_synthetic_data
 python manage.py runserver 8000
 ```
 API Docs: `http://localhost:8000/api/docs/`
-
 ### 2. AI/ML & OCR Service (FastAPI)
 ```bash
 cd ai_service
 uvicorn app.main:app --host 0.0.0.0 --port 8001
 ```
 AI Docs: `http://localhost:8001/docs`
-
 ### 3. Frontend (React + TypeScript)
 ```bash
 cd frontend
@@ -36,7 +35,6 @@ npm install
 npm run dev
 ```
 App URL: `http://localhost:5173`
-
 ## Seeded Demo Accounts (Password: `MediCore@2026!`)
 | Role | Email |
 | --- | --- |
@@ -50,7 +48,6 @@ App URL: `http://localhost:5173`
 | Accountant | `accountant@medicore.local` |
 | HR Manager | `hr@medicore.local` |
 | Patient | `patient@medicore.local` |
-
 ## Documentation Index
 - [PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md)
 - [SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md)
